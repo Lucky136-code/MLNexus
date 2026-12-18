@@ -1,10 +1,28 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
 venv/
-ENV/
-.streamlit/config.toml
-.DS_Store
+.pytest_cache/
+.env
 
-_ppt_shots/
+# Database & runtime files
+database/*.db
+database/*.sqlite*
+database/uploads/*
+!database/uploads/.gitkeep
+database/cleaned/*
+!database/cleaned/.gitkeep
+database/artifacts/*
+!database/artifacts/.gitkeep
+database/reports/*
+!database/reports/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/

@@ -1,0 +1,373 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #dde2e9;
+    color: #1e2022;
+  }
+}
+
+.font-condensed {
+  font-family: "Saira", "Bahnschrift", "Inter", sans-serif;
+}
+
+.font-hw-mono {
+  font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.font-excel {
+  font-family: "Calibri", "Carlito", "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.hw-board {
+  background-color: #dfe4eb;
+  background-image:
+    radial-gradient(circle at 22% 38%, rgba(255, 118, 72, 0.10) 0%, transparent 38%),
+    radial-gradient(circle at 78% 62%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.85) 0%, rgba(226, 231, 238, 0.55) 60%, rgba(206, 213, 224, 0.85) 100%),
+    radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 16px 16px;
+}
+
+.hw-bezel {
+  background: linear-gradient(145deg, #2e3034 0%, #222427 55%, #1c1d20 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* 3D Frosted Glassmorphism Surfaces */
+.hw-plate {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.56) 0%, rgba(232, 237, 244, 0.36) 100%);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(148, 163, 184, 0.2),
+    0 18px 40px -10px rgba(15, 23, 42, 0.12);
+}
+
+.hw-module {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.76) 0%, rgba(238, 242, 248, 0.48) 100%);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(148, 163, 184, 0.16),
+    0 14px 30px -8px rgba(15, 23, 42, 0.12),
+    0 4px 10px -2px rgba(15, 23, 42, 0.06);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s ease;
+}
+
+.hw-module:hover {
+  transform: translateY(-3px) translateZ(8px);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    0 22px 38px -10px rgba(15, 23, 42, 0.16),
+    0 0 20px rgba(255, 90, 38, 0.1);
+}
+
+.hw-shelf {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(218, 224, 234, 0.54) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 16px -4px rgba(15, 23, 42, 0.1);
+}
+
+.hw-recessed {
+  background: linear-gradient(180deg, rgba(208, 214, 224, 0.52) 0%, rgba(226, 231, 238, 0.42) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(196, 203, 214, 0.75);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.hw-center-chassis {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(235, 240, 246, 0.52) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -6px 14px rgba(148, 163, 184, 0.22),
+    0 32px 64px -16px rgba(15, 23, 42, 0.2),
+    0 12px 24px -8px rgba(15, 23, 42, 0.1);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.hw-lcd {
+  background: linear-gradient(180deg, rgba(38, 41, 46, 0.94) 0%, rgba(22, 24, 28, 0.98) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.hw-keycap {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.85) 0%, rgba(230, 235, 242, 0.62) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 6px 14px -4px rgba(15, 23, 42, 0.14);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.hw-keycap:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 20px -4px rgba(15, 23, 42, 0.16);
+}
+
+.hw-keycap:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* Smooth Liquid Light Stream Animation */
+@keyframes liquidFlow {
+  0% {
+    stroke-dashoffset: 120;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pcb-liquid {
+  stroke-dasharray: 26 94;
+  animation: liquidFlow 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes orbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
+.glass-orb-float {
+  animation: orbFloat 11s ease-in-out infinite;
+}
+
+@keyframes lcdFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lcd-animate {
+  animation: lcdFadeSlide 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3D Hardware Bento Console Surfaces (Stage 2 Profile & Clean) */
+.hw3-card {
+  background: linear-gradient(165deg, #f6f7f9 0%, #e7eaef 56%, #dce0e7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 5px rgba(132, 140, 155, 0.32),
+    0 20px 36px -12px rgba(0, 0, 0, 0.48),
+    0 4px 10px -2px rgba(0, 0, 0, 0.22);
+}
+
+.hw3-card-interactive {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hw3-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(132, 140, 155, 0.35),
+    0 24px 40px -12px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(255, 90, 38, 0.14);
+}
+
+.hw3-screen {
+  background: linear-gradient(180deg, #1b1d21 0%, #121417 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.78),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.hw3-well {
+  background: linear-gradient(145deg, #272a30 0%, #16181c 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.14),
+    0 4px 10px rgba(0, 0, 0, 0.26);
+}
+
+.hw3-pill-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #e5e8ee 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 4px 10px rgba(15, 23, 42, 0.12),
+    0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.hw3-pill-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f5 100%);
+}
+
+.hw3-pill-bar-white {
+  background: linear-gradient(180deg, #ffffff 0%, #d8dde6 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 6px 12px rgba(15, 23, 42, 0.14);
+}
+
+.hw3-pill-bar-orange {
+  background: linear-gradient(180deg, #ff8552 0%, #ff5a26 60%, #e24212 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 220, 200, 0.8),
+    0 8px 18px rgba(255, 90, 38, 0.45);
+}
+
+.hw3-orange-cta {
+  background: linear-gradient(180deg, #ff7b47 0%, #ff5a26 58%, #e64615 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 215, 195, 0.7),
+    0 6px 16px rgba(255, 90, 38, 0.42);
+}
+
+.hw3-orange-cta:hover {
+  filter: brightness(1.05);
+}
+
+/* Neural / Circuit Fan-Out Dashboard Animations (Page 3) */
+@keyframes filamentFlow {
+  0% {
+    stroke-dashoffset: 140;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hub-filament {
+  stroke-dasharray: 22 118;
+  animation: filamentFlow 2.2s linear infinite;
+}
+
+.hub-filament-winner {
+  stroke-dasharray: 32 108;
+  animation: filamentFlow 1.5s linear infinite;
+}
+
+@keyframes orbSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hub-orb-spin {
+  animation: orbSpin 28s linear infinite;
+}
+
+@keyframes orbBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 32px rgba(139, 92, 246, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    transform: scale(1.055);
+    box-shadow: 0 0 48px rgba(16, 185, 129, 0.55), inset 0 0 24px rgba(255, 255, 255, 0.65);
+  }
+}
+
+.hub-orb-breathe {
+  animation: orbBreathe 3.6s ease-in-out infinite;
+}
+
+@keyframes nodeSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-10px, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+  }
+}
+
+.hub-leaf-enter {
+  animation: nodeSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth Electric Cobalt-Blue Bottom Glow Animation (Arena Right Inspector) */
+@keyframes bluePlumeDrift {
+  0%,
+  100% {
+    transform: translate3d(-6%, 4%, 0) scale(1);
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(6%, -5%, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes bluePlumeSecondary {
+  0%,
+  100% {
+    transform: translate3d(5%, 2%, 0) scale(1.04);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(-5%, -6%, 0) scale(0.96);
+    opacity: 0.92;
+  }
+}
+
+.inspector-blue-bg {
+  background: linear-gradient(180deg, #060918 0%, #090f28 54%, #0f2160 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 3px 14px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.inspector-blue-plume-1 {
+  animation: bluePlumeDrift 8s ease-in-out infinite;
+}
+
+.inspector-blue-plume-2 {
+  animation: bluePlumeSecondary 10.5s ease-in-out infinite;
+}
