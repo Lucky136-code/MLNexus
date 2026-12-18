@@ -12,12 +12,15 @@ import type {
   SinglePredictionResponse,
 } from "../types/automl";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "";
+const API_BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/+$/, "");
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${url}`, init);
   if (!res.ok) {
-    let detail = `Request failed (${res.status})`;
+    let detail =
+      res.status === 404 && !API_BASE
+        ? "Backend API unavailable. Set VITE_API_BASE to your deployed FastAPI URL or start the local backend."
+        : `Request failed (${res.status})`;
     try {
       const body = await res.json();
       if (body?.detail) {
