@@ -12,14 +12,42 @@ import type {
   SinglePredictionResponse,
 } from "../types/automl";
 
-const API_BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/+$/, "");
+const STORAGE_KEY = "mlnexus_api_base";
+
+function normalizeBase(raw: string | null | undefined): string {
+  return (raw ?? "").trim().replace(/\/+$/, "");
+}
+
+export function getApiBase(): string {
+  if (typeof window !== "undefined") {
+    const params = new URLSearchParams(window.location.search);
+    const paramApi = params.get("api");
+    if (paramApi !== null) {
+      if (paramApi === "reset" || paramApi === "") {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } else {
+        const cleaned = normalizeBase(paramApi);
+        window.localStorage.setItem(STORAGE_KEY, cleaned);
+        return cleaned;
+      }
+    }
+    const stored = normalizeBase(window.localStorage.getItem(STORAGE_KEY));
+    if (stored) return stored;
+  }
+  return normalizeBase(import.meta.env.VITE_API_BASE);
+}
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${url}`, init);
+  const base = getApiBase();
+  const headers = new Headers(init?.headers);
+  if (base.includes("ngrok")) {
+    headers.set("ngrok-skip-browser-warning", "true");
+  }
+  const res = await fetch(`${base}${url}`, { ...init, headers });
   if (!res.ok) {
     let detail =
-      res.status === 404 && !API_BASE
-        ? "Backend API unavailable. Set VITE_API_BASE to your deployed FastAPI URL or start the local backend."
+      res.status === 404 && !base
+        ? "Backend API unavailable. Pass ?api=https://<tunnel-url> or set VITE_API_BASE."
         : `Request failed (${res.status})`;
     try {
       const body = await res.json();
@@ -101,5 +129,5 @@ export const api = {
     });
   },
 
-  modelDownloadUrl: (runId: string) => `${API_BASE}/api/v1/models/${runId}/download`,
+  modelDownloadUrl: (runId: string) => `${getApiBase()}/api/v1/models/${runId}/download`,
 };
