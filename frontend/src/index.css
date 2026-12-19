@@ -27,6 +27,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+.font-arial-rounded {
+  font-family: "Arial Rounded MT Bold", "Arial Rounded", Arial, Helvetica, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-arial-bold {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .hw-board {
   background-color: #dfe4eb;
   background-image:

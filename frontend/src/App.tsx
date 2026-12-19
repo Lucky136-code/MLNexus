@@ -227,7 +227,11 @@ export function App() {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#2b2e34]">
+    <div
+      className={`flex min-h-screen w-full flex-col ${
+        stage >= 2 ? "bg-[#f6f1ee]" : "bg-[#2b2e34]"
+      }`}
+    >
       {analyzingFile && <AnalyzingOverlay filename={analyzingFile} />}
 
       <main className="w-full flex-1">

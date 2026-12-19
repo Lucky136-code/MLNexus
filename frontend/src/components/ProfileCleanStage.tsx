@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
-import bg2 from "../assets/Background2.png";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import type {
   CleaningActionItem,
   CleaningPlanRequest,
@@ -31,22 +30,71 @@ interface ProfileCleanStageProps {
   loading: boolean;
 }
 
-function excelColLetter(index: number): string {
-  let n = index;
-  let label = "";
-  while (n >= 0) {
-    label = String.fromCharCode((n % 26) + 65) + label;
-    n = Math.floor(n / 26) - 1;
-  }
-  return label;
-}
-
 function isNumericCell(val: unknown): boolean {
   if (typeof val === "number") return !Number.isNaN(val);
   if (typeof val === "string" && val.trim() !== "") {
     return !Number.isNaN(Number(val));
   }
   return false;
+}
+
+interface DonutSlice {
+  label: string;
+  pct: number;
+  color: string;
+}
+
+function PastelDonut({ slices }: { slices: DonutSlice[] }) {
+  const radius = 40;
+  const circumference = 2 * Math.PI * radius;
+  const visible = slices.filter((s) => s.pct > 0);
+  let cumulative = 0;
+
+  return (
+    <div className="flex flex-col items-center justify-center py-2">
+      <svg width="118" height="118" viewBox="0 0 118 118" className="-rotate-90">
+        <circle
+          cx="59"
+          cy="59"
+          r={radius}
+          fill="none"
+          stroke="#f0ece9"
+          strokeWidth="20"
+        />
+        {visible.map((s) => {
+          const dash = (s.pct / 100) * circumference;
+          const offset = -(cumulative / 100) * circumference;
+          cumulative += s.pct;
+          return (
+            <circle
+              key={s.label}
+              cx="59"
+              cy="59"
+              r={radius}
+              fill="none"
+              stroke={s.color}
+              strokeWidth="20"
+              strokeDasharray={`${dash} ${circumference}`}
+              strokeDashoffset={offset}
+            />
+          );
+        })}
+      </svg>
+
+      <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 px-2 text-[10.5px] text-[#3a4250]">
+        {slices.map((s) => (
+          <span key={s.label} className="inline-flex items-center gap-1">
+            <span
+              className="inline-block h-2 w-2 rounded-sm"
+              style={{ backgroundColor: s.color }}
+            />
+            <span className="font-arial-bold">{s.label}</span>
+            <span>{s.pct}%</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function ProfileCleanStage({
@@ -73,12 +121,6 @@ export function ProfileCleanStage({
   const qr = profile.quality_report;
   const plan = cleaningPlan;
 
-  const colMetaMap = useMemo(() => {
-    const map = new Map<string, ColumnProfile>();
-    profile.columns.forEach((c) => map.set(c.name, c));
-    return map;
-  }, [profile.columns]);
-
   const setPlan = (next: CleaningPlanRequest) => {
     onUpdateCleaningPlan(next);
   };
@@ -103,6 +145,26 @@ export function ProfileCleanStage({
   const primaryWarning = qr.imbalance_warning || qr.leakage_warnings[0] || null;
   const hasZeroFeatures = activeFeatureCount === 0;
 
+  const totalColsSafe = Math.max(1, profile.columns.length);
+  const numCount = profile.columns.filter((c) => c.inferred_type === "numeric").length;
+  const catCount = profile.columns.filter((c) => c.inferred_type === "categorical").length;
+  const flaggedCols = profile.columns.filter((c) => c.flags.length > 0).length;
+  const healthyCols = Math.max(0, profile.columns.length - flaggedCols);
+
+  const numPct = Math.round((numCount / totalColsSafe) * 100);
+  const catPct = Math.round((catCount / totalColsSafe) * 100);
+  const otherPct = Math.max(0, 100 - numPct - catPct);
+
+  const missRounded = Math.min(100, Math.round(qr.missing_pct));
+  const outlRounded = Math.min(100 - missRounded, Math.round(qr.outlier_pct));
+  const cleanDataPct = Math.max(0, 100 - missRounded - outlRounded);
+
+  const topIssueCols = useMemo(() => {
+    return [...profile.columns]
+      .sort((a, b) => b.missing_pct + b.outlier_pct - (a.missing_pct + a.outlier_pct))
+      .slice(0, 6);
+  }, [profile.columns]);
+
   const handleConfirmAndTest = async () => {
     if (hasZeroFeatures) return;
     const activePlan = cleaningMode === "auto" ? profile.suggested_cleaning : plan;
@@ -112,169 +174,195 @@ export function ProfileCleanStage({
     onProceedToTrain();
   };
 
-  return (
-    <div className="font-excel relative min-h-screen w-full overflow-x-hidden bg-[#2b2e34] px-5 py-6 text-[#181b20] sm:px-8">
-      {/* Shared Page 1/2 Hardware Grid Backdrop */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <img
-          src={bg2}
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-cover opacity-20 blur-[2px] saturate-75"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundColor: "rgba(38, 41, 48, 0.80)",
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)",
-            backgroundSize: "26px 26px",
-          }}
-        />
-      </div>
+  const colMetaMap = useMemo(() => {
+    const map = new Map<string, ColumnProfile>();
+    profile.columns.forEach((c) => map.set(c.name, c));
+    return map;
+  }, [profile.columns]);
 
-      <div className="relative z-10 mx-auto max-w-[1460px] space-y-4">
-        {/* TOP HEADER: CHANGE FILE · NAME · ROWS/COLS · QUALITY · CLEANING OPTIONS */}
-        <header className="hw3-card flex flex-wrap items-end justify-between gap-6 rounded-[14px] px-6 py-4">
-          <div className="flex flex-wrap items-end gap-5">
-            <div>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onBackToUpload}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5a616d] transition hover:text-[#e04819]"
-                >
-                  <ArrowLeft className="h-3 w-3" />
-                  Back to Upload
-                </button>
-                <span className="text-[#c3c9d4]">·</span>
-                <p className="text-[11px] italic tracking-wide text-[#5a616d]">
-                  Dataset Preparation Sheet
+  const qCirc = 2 * Math.PI * 38;
+  const qDash = (Math.max(0, Math.min(100, qualityScore)) / 100) * qCirc;
+
+  return (
+    <div
+      className="min-h-screen w-full overflow-x-hidden bg-[#f6f1ee] px-4 py-5 text-[#2a313d] sm:px-6"
+      style={{ fontFamily: "Arial, Helvetica, sans-serif", fontVariantNumeric: "tabular-nums" }}
+    >
+      <div className="mx-auto max-w-[1480px] space-y-3.5">
+        {/* TOP ROW: WORKBOOK TITLE + 3-ROW KEY/VALUE SETUP TABLE (3) | 3-KPI BANNER (9) */}
+        <div className="grid gap-3.5 lg:grid-cols-12">
+          {/* Top-Left Title + Selector Matrix */}
+          <div className="lg:col-span-3">
+            <div className="mb-2 flex items-center justify-between px-1">
+              <h1
+                className="font-arial-rounded truncate text-[26px] leading-tight text-[#4c5b6e]"
+                title={filename}
+              >
+                {filename}
+              </h1>
+              <button
+                type="button"
+                onClick={onBackToUpload}
+                className="font-arial-bold ml-2 inline-flex shrink-0 items-center gap-1 text-[11px] text-[#5c6b80] hover:text-[#2a313d]"
+              >
+                <ArrowLeft className="h-3 w-3" />
+                Upload
+              </button>
+            </div>
+
+            <div className="overflow-hidden border border-[#d6dce5] bg-white">
+              <table className="w-full border-collapse text-[11.5px]">
+                <tbody>
+                  <tr className="border-b border-[#e5e8ee]">
+                    <td className="font-arial-bold w-[42%] bg-[#e6c4be] px-3 py-1.5 text-center uppercase text-[#2a313d]">
+                      CLEANING
+                    </td>
+                    <td className="bg-white px-2 py-1">
+                      <select
+                        value={cleaningMode}
+                        onChange={(e) => setCleaningMode(e.target.value as "auto" | "hitl")}
+                        className="font-arial-bold w-full bg-transparent text-center text-[#2a313d] focus:outline-none"
+                      >
+                        <option value="auto">Auto Clean</option>
+                        <option value="hitl">Custom (HITL)</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <tr className="border-b border-[#e5e8ee]">
+                    <td className="font-arial-bold bg-[#e6c4be] px-3 py-1.5 text-center uppercase text-[#2a313d]">
+                      TARGET COL
+                    </td>
+                    <td className="bg-white px-2 py-1">
+                      <select
+                        value={targetCol}
+                        onChange={(e) => onChangeTarget(e.target.value)}
+                        className="font-arial-bold w-full bg-transparent text-center text-[#2a313d] focus:outline-none"
+                      >
+                        <option value="">None (Unsupervised)</option>
+                        {profile.columns.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="font-arial-bold bg-[#e6c4be] px-3 py-1.5 text-center uppercase text-[#2a313d]">
+                      ML PROBLEM
+                    </td>
+                    <td className="bg-white px-2 py-1">
+                      <select
+                        value={taskType}
+                        onChange={(e) => onChangeTaskType(e.target.value as TaskType)}
+                        className="font-arial-bold w-full bg-transparent text-center text-[#2a313d] focus:outline-none"
+                      >
+                        <option value="auto">
+                          Auto ({qr.recommended_task.replace(/_/g, " ")})
+                        </option>
+                        <option value="binary_classification">Binary Classif.</option>
+                        <option value="multiclass_classification">Multiclass Classif.</option>
+                        <option value="regression">Regression</option>
+                        <option value="clustering">Clustering</option>
+                        <option value="anomaly_detection">Anomaly Detect.</option>
+                      </select>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Top-Right 3-Column KPI Strip */}
+          <div className="flex flex-col justify-between border border-[#d6dce5] bg-white px-6 py-4 lg:col-span-9">
+            <div className="grid flex-1 items-center gap-4 divide-y divide-[#eceef2] text-center sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="py-1">
+                <p className="font-arial-bold text-[11px] uppercase tracking-wider text-[#3a4250]">
+                  DATASET DIMENSIONS
+                </p>
+                <p className="font-arial-rounded mt-2 text-[28px] leading-none text-[#4e5d70]">
+                  {nRows.toLocaleString()} × {nCols}
+                </p>
+                <p className="mt-1.5 text-[11px] text-[#6d7787]">rows × columns</p>
+              </div>
+
+              <div className="py-1">
+                <p className="font-arial-bold text-[11px] uppercase tracking-wider text-[#3a4250]">
+                  QUALITY SCORE
+                </p>
+                <p className="font-arial-rounded mt-2 text-[28px] leading-none text-[#4e5d70]">
+                  {qualityScore.toFixed(1)}%
+                </p>
+                <p className="mt-1.5 text-[11px] text-[#6d7787]">
+                  Grade: {qr.grade}
+                  {hasCleanedVersion ? " · Cleaned" : ""}
                 </p>
               </div>
 
-              <div className="mt-1 flex items-baseline gap-2.5">
-                <h1 className="text-[26px] font-bold leading-none tracking-[-0.02em] text-[#14171c]">
-                  {filename}
-                </h1>
-                {hasCleanedVersion && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold italic text-emerald-700">
-                    <Check className="h-3 w-3" strokeWidth={2.6} />
-                    cleaned
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="hidden h-8 w-px bg-[#c3c9d4] sm:block" />
-
-            <div className="flex items-baseline gap-5 pb-0.5">
-              <div>
-                <span className="text-[20px] font-bold text-[#14171c]">
-                  {nRows.toLocaleString()}
-                </span>
-                <span className="ml-1.5 text-[12px] italic text-[#525965]">rows</span>
-                <span className="mx-2 text-[#9aa2af]">×</span>
-                <span className="text-[20px] font-bold text-[#14171c]">{nCols}</span>
-                <span className="ml-1.5 text-[12px] italic text-[#525965]">columns</span>
-              </div>
-
-              <div className="border-l border-[#c3c9d4] pl-5">
-                <span className="text-[11px] uppercase tracking-wider text-[#5a616d]">
-                  Quality
-                </span>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-[22px] font-bold leading-none text-[#e04819]">
-                    {Math.round(qualityScore)}%
-                  </span>
-                  <span className="text-[11.5px] italic text-[#4d535e]">
-                    Grade {qr.grade}
-                  </span>
-                </div>
+              <div className="py-1">
+                <p className="font-arial-bold text-[11px] uppercase tracking-wider text-[#3a4250]">
+                  ACTIVE FEATURES
+                </p>
+                <p className="font-arial-rounded mt-2 text-[28px] leading-none text-[#4e5d70]">
+                  {activeFeatureCount} / {profile.columns.length}
+                </p>
+                <p className="mt-1.5 text-[11px] text-[#6d7787]">
+                  {plan.drop_columns.length} excluded
+                </p>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Minimal Rectangular Cleaning Mode Selector */}
-          <div className="flex items-center gap-3 pb-0.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#555c68]">
-              Cleaning
-            </span>
-            <div className="hw3-well inline-flex rounded-lg p-1">
-              <button
-                type="button"
-                onClick={() => setCleaningMode("auto")}
-                className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold transition ${
-                  cleaningMode === "auto"
-                    ? "bg-[#ff5a26] text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                Auto Clean
-              </button>
-              <button
-                type="button"
-                onClick={() => setCleaningMode("hitl")}
-                className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold transition ${
-                  cleaningMode === "hitl"
-                    ? "bg-[#ff5a26] text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                Custom (HITL)
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* SLIM CUSTOM CLEANING BAR WHEN HITL SELECTED */}
+        {/* OPTIONAL HITL CLEANING RULES STRIP */}
         {cleaningMode === "hitl" && (
-          <div className="hw3-card flex flex-wrap items-center justify-between gap-4 rounded-[12px] px-5 py-2.5 text-[12.5px] text-[#23272f]">
-            <div className="flex flex-wrap items-center gap-6">
-              <label className="flex cursor-pointer items-center gap-2 font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-[#d6dce5] bg-white px-4 py-2.5 text-[11.5px]">
+            <div className="flex flex-wrap items-center gap-5">
+              <span className="font-arial-bold bg-[#e6c4be] px-2.5 py-1 uppercase text-[#2a313d]">
+                HITL RULES
+              </span>
+              <label className="font-arial-bold flex cursor-pointer items-center gap-1.5 text-[#333c4a]">
                 <input
                   type="checkbox"
                   checked={plan.drop_duplicates}
                   onChange={(e) => setPlan({ ...plan, drop_duplicates: e.target.checked })}
-                  className="h-3.5 w-3.5 accent-[#ff5a26]"
+                  className="h-3.5 w-3.5 accent-[#4e6778]"
                 />
-                Remove duplicates{" "}
-                <span className="italic text-[#5a616d]">({qr.duplicate_rows})</span>
+                Remove duplicates ({qr.duplicate_rows})
               </label>
 
-              <label className="flex cursor-pointer items-center gap-2 font-medium">
+              <label className="font-arial-bold flex cursor-pointer items-center gap-1.5 text-[#333c4a]">
                 <input
                   type="checkbox"
                   checked={plan.drop_constant_columns}
                   onChange={(e) =>
                     setPlan({ ...plan, drop_constant_columns: e.target.checked })
                   }
-                  className="h-3.5 w-3.5 accent-[#ff5a26]"
+                  className="h-3.5 w-3.5 accent-[#4e6778]"
                 />
-                Drop constants{" "}
-                <span className="italic text-[#5a616d]">({qr.constant_columns.length})</span>
+                Drop constants ({qr.constant_columns.length})
               </label>
 
-              <label className="flex cursor-pointer items-center gap-2 font-medium">
+              <label className="font-arial-bold flex cursor-pointer items-center gap-1.5 text-[#333c4a]">
                 <input
                   type="checkbox"
                   checked={plan.coerce_numeric_strings}
                   onChange={(e) =>
                     setPlan({ ...plan, coerce_numeric_strings: e.target.checked })
                   }
-                  className="h-3.5 w-3.5 accent-[#ff5a26]"
+                  className="h-3.5 w-3.5 accent-[#4e6778]"
                 />
                 Parse formatted numbers
               </label>
 
-              <div className="flex items-center gap-2">
-                <span className="text-[12px] italic text-[#525965]">Outliers:</span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-arial-bold text-[#333c4a]">Outliers:</span>
                 <select
                   value={plan.outlier_strategy}
                   onChange={(e) =>
                     setPlan({ ...plan, outlier_strategy: e.target.value as OutlierStrategy })
                   }
-                  className="rounded-md border border-[#bfc6d1] bg-white px-2.5 py-1 text-[12px] font-medium text-[#181b20] focus:border-[#ff5a26] focus:outline-none"
+                  className="font-arial-bold border border-[#cfd5e0] bg-[#fafbfc] px-2 py-1 text-[#2a313d]"
                 >
                   <option value="clip_iqr">Clip IQR</option>
                   <option value="remove_iqr">Remove IQR</option>
@@ -287,249 +375,244 @@ export function ProfileCleanStage({
               type="button"
               disabled={loading}
               onClick={() => void onApplyCleaning(plan)}
-              className="rounded-md bg-[#181b20] px-3.5 py-1.5 text-[12px] font-semibold text-white transition hover:bg-[#ff5a26] disabled:opacity-50"
+              className="font-arial-bold bg-[#4e6778] px-4 py-1.5 text-white transition hover:bg-[#3c5261] disabled:opacity-50"
             >
               Apply Clean
             </button>
           </div>
         )}
 
-        {/* MAIN GRID: MS EXCEL SHEET (LEFT 9) + COMPACT TARGET/HEALTH/RUN BOX (RIGHT 3) */}
-        <div className="grid items-start gap-5 lg:grid-cols-12">
-          {/* MS EXCEL FORMAT DATASET WORKSHEET */}
-          <div className="hw3-card rounded-[14px] p-3 lg:col-span-9">
-            <div className="hw3-screen overflow-hidden rounded-[8px]">
-              {/* Worksheet Status / Formula Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 bg-[#1e2228] px-3.5 py-2 text-[12px]">
-                <div className="flex items-center gap-3">
-                  <span className="border-b-2 border-[#ff5a26] pb-0.5 text-[12px] font-bold text-white">
-                    Sheet1
-                  </span>
-                  <span className="text-[11.5px] italic text-slate-400">
-                    Uncheck headers to drop IDs or unwanted columns
-                  </span>
-                </div>
-                <div className="flex items-center gap-4 text-[11.5px] text-slate-400">
-                  <span>
-                    <strong className="text-slate-200">{activeFeatureCount}</strong> active features
-                  </span>
-                  {plan.drop_columns.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setPlan({ ...plan, drop_columns: [] })}
-                      className="italic text-[#ff9c7a] underline underline-offset-2 hover:text-white"
-                    >
-                      Reset ({plan.drop_columns.length} excluded)
-                    </button>
-                  )}
-                </div>
+        {/* MIDDLE ANALYTICS BAND: 4 PASTEL SPREADSHEET CARDS */}
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Card 1: Audit Summary Table */}
+          <div className="flex flex-col border border-[#d6dce5] bg-white lg:col-span-3">
+            <div className="font-arial-bold bg-[#94a0b8] px-3 py-1.5 text-center text-[11.5px] uppercase tracking-wider text-white">
+              DATA AUDIT SUMMARY
+            </div>
+            <table className="w-full flex-1 border-collapse text-[11.5px]">
+              <thead>
+                <tr className="border-b border-[#e5e8ee] bg-[#e6c4be] text-[#2a313d]">
+                  <th className="font-arial-bold px-3 py-1.5 text-left">Metric</th>
+                  <th className="font-arial-bold px-3 py-1.5 text-right">Value</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#eef1f5]">
+                <tr>
+                  <td className="px-3 py-1.5">Valid Columns</td>
+                  <td className="font-arial-bold px-3 py-1.5 text-right">{healthyCols}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-1.5">Flagged Columns</td>
+                  <td className="font-arial-bold px-3 py-1.5 text-right">{flaggedCols}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-1.5">Missing Cells</td>
+                  <td className="font-arial-bold px-3 py-1.5 text-right">{qr.missing_pct}%</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-1.5">Outliers Detected</td>
+                  <td className="font-arial-bold px-3 py-1.5 text-right">{qr.outlier_pct}%</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-1.5">Duplicate Rows</td>
+                  <td className="font-arial-bold px-3 py-1.5 text-right">{qr.duplicate_rows}</td>
+                </tr>
+                <tr className="bg-[#e6c4be]">
+                  <td className="font-arial-bold px-3 py-1.5 uppercase">EXCLUDED</td>
+                  <td className="font-arial-bold px-3 py-1.5 text-right">
+                    {plan.drop_columns.length} cols
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Card 2: Column Defect Overview Horizontal Bars */}
+          <div className="flex flex-col border border-[#d6dce5] bg-white lg:col-span-3">
+            <div className="font-arial-bold bg-[#94a0b8] px-3 py-1.5 text-center text-[11.5px] uppercase tracking-wider text-white">
+              COLUMN HEALTH OVERVIEW
+            </div>
+            <div className="flex flex-1 flex-col justify-between p-3 text-[10.5px]">
+              <div className="mb-2 flex justify-center gap-4 text-[#4a5260]">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 bg-[#94a0b8]" /> Missing %
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 bg-[#e6c4be]" /> Outlier %
+                </span>
               </div>
 
-              {/* Crisp MS Excel Cell Grid */}
-              <div className="max-h-[640px] overflow-auto bg-[#15181c]">
-                <table className="w-full border-collapse text-[12.5px]">
-                  <thead className="sticky top-0 z-10 select-none">
-                    {/* Excel Column Letters (A, B, C...) */}
-                    <tr className="border-b border-[#2e333c] bg-[#22262d] text-center text-[11px] text-slate-400">
-                      <th className="w-11 border-r border-[#2e333c] bg-[#1a1d23] py-1 font-normal" />
-                      {cols.map((col, idx) => (
-                        <th
-                          key={col}
-                          className="border-r border-[#2e333c] px-3 py-1 font-semibold tracking-wide"
-                        >
-                          {excelColLetter(idx)}
-                        </th>
-                      ))}
-                    </tr>
-
-                    {/* Column Field Headers + Checkboxes + Inline Type / Null Metadata */}
-                    <tr className="border-b border-[#3a404b] bg-[#1b1f25]">
-                      <th className="w-11 border-r border-[#2e333c] bg-[#1a1d23] px-2 py-2 text-center text-[11px] font-normal italic text-slate-500">
-                        Row
-                      </th>
-                      {cols.map((col) => {
-                        const excluded = plan.drop_columns.includes(col);
-                        const isTarget = col === targetCol;
-                        const meta = colMetaMap.get(col);
-                        const flagged = meta && meta.flags.length > 0;
-                        return (
-                          <th
-                            key={col}
-                            className="whitespace-nowrap border-r border-[#2e333c] px-3 py-2 text-left align-top"
-                          >
-                            <label className="flex cursor-pointer items-center gap-2">
-                              <input
-                                type="checkbox"
-                                checked={!excluded}
-                                onChange={() => toggleColumn(col)}
-                                className="h-3.5 w-3.5 accent-[#ff5a26]"
-                              />
-                              <span
-                                className={
-                                  excluded
-                                    ? "font-normal italic text-slate-500 line-through"
-                                    : isTarget
-                                    ? "font-bold text-[#ff7a48]"
-                                    : "font-bold text-white"
-                                }
-                              >
-                                {col}
-                              </span>
-                              {isTarget && !excluded && (
-                                <span className="text-[10.5px] font-normal italic text-[#ff9c7a]">
-                                  (target)
-                                </span>
-                              )}
-                            </label>
-                            {meta && (
-                              <p
-                                className={`mt-0.5 pl-5 text-[10.5px] font-normal italic ${
-                                  flagged ? "text-amber-400" : "text-slate-400"
-                                }`}
-                              >
-                                {meta.inferred_type}
-                                {meta.missing_pct > 0 ? ` · ${meta.missing_pct}% null` : ""}
-                                {flagged ? ` · ${meta.flags[0].replace(/_/g, " ")}` : ""}
-                              </p>
-                            )}
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {Array.from({ length: displayRows }, (_, rowIdx) => {
-                      const row = preview[rowIdx];
-                      return (
-                        <tr
-                          key={rowIdx}
-                          className={`border-b border-[#252931] ${
-                            rowIdx % 2 === 0 ? "bg-[#15181c]" : "bg-[#181c21]"
-                          } hover:bg-[#232830]`}
-                        >
-                          <td className="border-r border-[#2e333c] bg-[#1b1f25] px-2 py-1.5 text-center text-[11px] text-slate-400">
-                            {rowIdx + 1}
-                          </td>
-                          {cols.map((col) => {
-                            const excluded = plan.drop_columns.includes(col);
-                            if (!row) {
-                              return (
-                                <td
-                                  key={col}
-                                  className="h-[29px] whitespace-nowrap border-r border-[#252931] px-3 py-1.5"
-                                />
-                              );
-                            }
-                            const val = row[col];
-                            const numeric = isNumericCell(val);
-                            return (
-                              <td
-                                key={col}
-                                className={`whitespace-nowrap border-r border-[#252931] px-3 py-1.5 ${
-                                  numeric ? "text-right" : "text-left"
-                                } ${excluded ? "italic text-slate-600" : "text-slate-100"}`}
-                              >
-                                {val === null || val === undefined || val === "" ? (
-                                  <span className="text-[11.5px] italic text-rose-400/80">
-                                    null
-                                  </span>
-                                ) : (
-                                  String(val)
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="space-y-2">
+                {topIssueCols.map((c) => {
+                  const mW = Math.min(100, Math.round(c.missing_pct));
+                  const oW = Math.min(100, Math.round(c.outlier_pct));
+                  return (
+                    <div key={c.name} className="grid grid-cols-12 items-center gap-1.5">
+                      <span
+                        className="font-arial-bold col-span-5 truncate text-right text-[#3a4250]"
+                        title={c.name}
+                      >
+                        {c.name}
+                      </span>
+                      <div className="col-span-7 space-y-0.5">
+                        <div className="h-1.5 w-full bg-[#f1eff2]">
+                          <div
+                            className="h-full bg-[#94a0b8]"
+                            style={{ width: `${Math.max(4, mW)}%` }}
+                          />
+                        </div>
+                        <div className="h-1.5 w-full bg-[#f7efef]">
+                          <div
+                            className="h-full bg-[#e6c4be]"
+                            style={{ width: `${Math.max(4, oW)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          {/* RIGHT SMALL BOX: TARGET, HEALTH SUMMARY, WARNINGS & CONFIRM ACTION */}
-          <aside className="hw3-card rounded-[14px] p-5 lg:col-span-3">
-            <div className="border-b border-[#c5cbd6] pb-3">
-              <p className="text-[11px] italic text-[#5a616d]">Pre-training check</p>
-              <h2 className="text-[16px] font-bold text-[#14171c]">Model Configuration</h2>
+          {/* Card 3: Column Types Donut */}
+          <div className="flex flex-col border border-[#d6dce5] bg-white lg:col-span-3">
+            <div className="font-arial-bold bg-[#94a0b8] px-3 py-1.5 text-center text-[11.5px] uppercase tracking-wider text-white">
+              COLUMN TYPES
+            </div>
+            <div className="flex flex-1 items-center justify-center">
+              <PastelDonut
+                slices={[
+                  { label: "Numeric", pct: numPct, color: "#a8cbe8" },
+                  { label: "Categorical", pct: catPct, color: "#4e6778" },
+                  { label: "Other", pct: otherPct, color: "#e4d4ea" },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Card 4: Data Cleanliness Breakdown Donut */}
+          <div className="flex flex-col border border-[#d6dce5] bg-white lg:col-span-3">
+            <div className="font-arial-bold bg-[#94a0b8] px-3 py-1.5 text-center text-[11.5px] uppercase tracking-wider text-white">
+              QUALITY BREAKDOWN
+            </div>
+            <div className="flex flex-1 items-center justify-center">
+              <PastelDonut
+                slices={[
+                  { label: "Valid", pct: cleanDataPct, color: "#e6c4be" },
+                  { label: "Missing", pct: missRounded, color: "#94a0b8" },
+                  { label: "Outliers", pct: outlRounded, color: "#4e6778" },
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* BOTTOM MAIN BAND: COLUMN TRACKER & LAUNCH (3) | 30+ ROW WORKSHEET (9) */}
+        <div className="grid items-start gap-3.5 lg:grid-cols-12">
+          {/* LEFT: COLUMN TRACKER + QUALITY RING + CONFIRM BUTTON */}
+          <aside className="flex flex-col border border-[#d6dce5] bg-white lg:col-span-3">
+            <div className="font-arial-bold bg-[#94a0b8] px-3 py-1.5 text-center text-[11.5px] uppercase tracking-wider text-white">
+              COLUMN TRACKER
             </div>
 
-            <div className="mt-4 space-y-4">
-              <div>
-                <label className="block text-[11.5px] font-bold uppercase tracking-wide text-[#424854]">
-                  Target Column
-                </label>
-                <select
-                  value={targetCol}
-                  onChange={(e) => onChangeTarget(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#bcc3cf] bg-white px-3 py-2 text-[13px] font-semibold text-[#14171c] focus:border-[#ff5a26] focus:outline-none"
-                >
-                  <option value="">None (Unsupervised)</option>
-                  {profile.columns.map((c) => (
-                    <option key={c.name} value={c.name}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+            {/* Circular Quality Score Gauge (matching Task Tracker) */}
+            <div className="flex flex-col items-center border-b border-[#e5e8ee] py-4">
+              <div className="relative flex h-24 w-24 items-center justify-center">
+                <svg width="96" height="96" viewBox="0 0 96 96" className="-rotate-90">
+                  <circle cx="48" cy="48" r="38" fill="none" stroke="#eceef2" strokeWidth="10" />
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r="38"
+                    fill="none"
+                    stroke="#94a0b8"
+                    strokeWidth="10"
+                    strokeDasharray={`${qDash} ${qCirc}`}
+                  />
+                </svg>
+                <span className="font-arial-rounded absolute text-[17px] text-[#3a4250]">
+                  {qualityScore.toFixed(0)}%
+                </span>
               </div>
+              <p className="mt-1 text-[10.5px] text-[#6d7787]">
+                {activeFeatureCount} included · {plan.drop_columns.length} dropped
+              </p>
+            </div>
 
-              <div>
-                <label className="block text-[11.5px] font-bold uppercase tracking-wide text-[#424854]">
-                  ML Problem Type
-                </label>
-                <select
-                  value={taskType}
-                  onChange={(e) => onChangeTaskType(e.target.value as TaskType)}
-                  className="mt-1.5 w-full rounded-lg border border-[#bcc3cf] bg-white px-3 py-2 text-[13px] font-semibold text-[#14171c] focus:border-[#ff5a26] focus:outline-none"
-                >
-                  <option value="auto">
-                    Auto ({qr.recommended_task.replace(/_/g, " ")})
-                  </option>
-                  <option value="binary_classification">Binary Classification</option>
-                  <option value="multiclass_classification">Multiclass Classification</option>
-                  <option value="regression">Regression</option>
-                  <option value="clustering">Clustering</option>
-                  <option value="anomaly_detection">Anomaly Detection</option>
-                </select>
-              </div>
+            {/* Column Include/Exclude Checklist Table */}
+            <div className="max-h-[340px] overflow-y-auto">
+              <table className="w-full border-collapse text-[11px]">
+                <thead className="sticky top-0 bg-[#e6c4be] text-[#2a313d]">
+                  <tr>
+                    <th className="font-arial-bold px-2.5 py-1.5 text-left">Column</th>
+                    <th className="font-arial-bold px-2 py-1.5 text-left">Type / Flag</th>
+                    <th className="font-arial-bold px-2.5 py-1.5 text-center">Keep</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#eef1f5]">
+                  {profile.columns.map((c) => {
+                    const excluded = plan.drop_columns.includes(c.name);
+                    const isTarget = c.name === targetCol;
+                    const flagged = c.flags.length > 0;
+                    return (
+                      <tr
+                        key={c.name}
+                        className={excluded ? "bg-[#fafbfc] text-[#9aa2af]" : "hover:bg-[#f9fafc]"}
+                      >
+                        <td
+                          className={`max-w-[100px] truncate px-2.5 py-1.5 ${
+                            excluded
+                              ? "line-through"
+                              : isTarget
+                              ? "font-arial-bold text-[#4e6778]"
+                              : "font-arial-bold text-[#2a313d]"
+                          }`}
+                          title={c.name}
+                        >
+                          {c.name}
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <span className={flagged ? "font-arial-bold text-amber-700" : "text-[#6d7787]"}>
+                            {isTarget
+                              ? "TARGET"
+                              : flagged
+                              ? c.flags[0].replace(/_/g, " ")
+                              : c.inferred_type}
+                          </span>
+                        </td>
+                        <td className="px-2.5 py-1.5 text-center">
+                          <input
+                            type="checkbox"
+                            checked={!excluded}
+                            onChange={() => toggleColumn(c.name)}
+                            className="h-3.5 w-3.5 accent-[#94a0b8]"
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
-              {/* Essential Compact Health Facts */}
-              <div className="space-y-1.5 border-t border-[#c5cbd6] pt-3 text-[12px]">
-                <div className="flex justify-between">
-                  <span className="italic text-[#525965]">Missing values</span>
-                  <span className="font-bold text-[#14171c]">{qr.missing_pct}%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="italic text-[#525965]">Outliers detected</span>
-                  <span className="font-bold text-[#14171c]">{qr.outlier_pct}%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="italic text-[#525965]">Duplicate rows</span>
-                  <span className="font-bold text-[#14171c]">{qr.duplicate_rows}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="italic text-[#525965]">Active features</span>
-                  <span className="font-bold text-[#14171c]">{activeFeatureCount}</span>
-                </div>
-              </div>
-
+            {/* Warnings, Status & Primary Action Button */}
+            <div className="space-y-2 border-t border-[#e5e8ee] bg-[#fafbfc] p-3">
               {primaryWarning && (
-                <p className="rounded-md border border-amber-400/60 bg-amber-50 px-3 py-2 text-[11.5px] italic leading-snug text-amber-900">
+                <p className="border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
                   {primaryWarning}
                 </p>
               )}
 
               {lastActions.length > 0 && (
-                <p className="rounded-md border border-emerald-400/60 bg-emerald-50 px-3 py-2 text-[11.5px] font-semibold text-emerald-900">
-                  Applied {lastActions.length} cleaning action(s) successfully.
+                <p className="border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-900">
+                  Applied {lastActions.length} cleaning action(s).
                 </p>
               )}
 
               {hasZeroFeatures && (
-                <p className="text-[11.5px] font-semibold text-rose-700">
-                  Select at least 1 feature column in the sheet to train.
+                <p className="text-[11px] font-bold text-rose-700">
+                  Keep at least 1 feature column to train.
                 </p>
               )}
 
@@ -537,13 +620,117 @@ export function ProfileCleanStage({
                 type="button"
                 disabled={loading || hasZeroFeatures}
                 onClick={handleConfirmAndTest}
-                className="hw3-orange-cta flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-[13px] font-bold text-white transition active:scale-[0.99] disabled:opacity-50"
+                className="font-arial-bold flex w-full items-center justify-center gap-2 bg-[#4e6778] px-4 py-2.5 text-[12.5px] text-white transition hover:bg-[#3c5261] disabled:opacity-50"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>Confirm Cleanup &amp; Test Algorithms</span>
               </button>
             </div>
           </aside>
+
+          {/* RIGHT: MS EXCEL WORKSHEET (MINIMUM 30 ROWS) */}
+          <div className="flex flex-col border border-[#d6dce5] bg-white lg:col-span-9">
+            <div className="font-arial-bold flex items-center justify-between bg-[#94a0b8] px-4 py-1.5 text-[11.5px] uppercase tracking-wider text-white">
+              <span>DATASET WORKSHEET ({displayRows} ROWS)</span>
+              <span className="text-[10.5px] font-normal normal-case text-white/90">
+                Uncheck columns in Column Tracker or headers to exclude
+              </span>
+            </div>
+
+            <div className="max-h-[600px] overflow-auto">
+              <table className="w-full border-collapse text-[12px]">
+                <thead className="sticky top-0 z-10 bg-[#e6c4be] text-[#2a313d]">
+                  <tr className="border-b border-[#d5b3ad]">
+                    <th className="font-arial-bold w-11 border-r border-[#d5b3ad] px-2 py-2 text-center">
+                      #
+                    </th>
+                    {cols.map((col) => {
+                      const excluded = plan.drop_columns.includes(col);
+                      const isTarget = col === targetCol;
+                      const meta = colMetaMap.get(col);
+                      return (
+                        <th
+                          key={col}
+                          className="whitespace-nowrap border-r border-[#d5b3ad] px-3 py-1.5 text-left align-top"
+                        >
+                          <label className="flex cursor-pointer items-center gap-1.5">
+                            <input
+                              type="checkbox"
+                              checked={!excluded}
+                              onChange={() => toggleColumn(col)}
+                              className="h-3.5 w-3.5 accent-[#4e6778]"
+                            />
+                            <span
+                              className={
+                                excluded
+                                  ? "text-[#7a6d6b] line-through"
+                                  : isTarget
+                                  ? "font-arial-bold underline"
+                                  : "font-arial-bold"
+                              }
+                            >
+                              {col}
+                            </span>
+                          </label>
+                          {meta && (
+                            <p className="pl-5 text-[10px] font-normal text-[#4b4342]">
+                              {meta.inferred_type}
+                              {meta.missing_pct > 0 ? ` · ${meta.missing_pct}% null` : ""}
+                            </p>
+                          )}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {Array.from({ length: displayRows }, (_, rowIdx) => {
+                    const row = preview[rowIdx];
+                    return (
+                      <tr
+                        key={rowIdx}
+                        className={`border-b border-[#eceef2] ${
+                          rowIdx % 2 === 0 ? "bg-white" : "bg-[#fbf9f8]"
+                        } hover:bg-[#f2f4f8]`}
+                      >
+                        <td className="border-r border-[#eceef2] bg-[#faf7f5] px-2 py-1.5 text-center text-[11px] text-[#6d7787]">
+                          {rowIdx + 1}
+                        </td>
+                        {cols.map((col) => {
+                          const excluded = plan.drop_columns.includes(col);
+                          if (!row) {
+                            return (
+                              <td
+                                key={col}
+                                className="h-[27px] whitespace-nowrap border-r border-[#eceef2] px-3 py-1"
+                              />
+                            );
+                          }
+                          const val = row[col];
+                          const numeric = isNumericCell(val);
+                          return (
+                            <td
+                              key={col}
+                              className={`whitespace-nowrap border-r border-[#eceef2] px-3 py-1.5 ${
+                                numeric ? "text-right" : "text-left"
+                              } ${excluded ? "text-[#a4acb8] line-through" : "text-[#2a313d]"}`}
+                            >
+                              {val === null || val === undefined || val === "" ? (
+                                <span className="text-[11px] text-rose-500">null</span>
+                              ) : (
+                                String(val)
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>

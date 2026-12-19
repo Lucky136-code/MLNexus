@@ -13,7 +13,6 @@ import {
   Sliders,
   Trophy,
 } from "lucide-react";
-import bg2 from "../assets/Background2.png";
 import type {
   CleaningPlanRequest,
   DatasetProfilePayload,
@@ -120,12 +119,12 @@ function getScoreTier(
 function MiniScoreBars({ tier }: { tier: "high" | "mid" | "low" | "pending" }) {
   const colors =
     tier === "high"
-      ? ["bg-emerald-400", "bg-emerald-400", "bg-emerald-400"]
+      ? ["bg-emerald-600", "bg-emerald-600", "bg-emerald-600"]
       : tier === "mid"
-      ? ["bg-amber-400", "bg-amber-400", "bg-white/15"]
+      ? ["bg-[#94a0b8]", "bg-[#94a0b8]", "bg-[#e5e8ee]"]
       : tier === "low"
-      ? ["bg-rose-400", "bg-white/15", "bg-white/15"]
-      : ["bg-[#ff5a26]/80 animate-pulse", "bg-white/15", "bg-white/10"];
+      ? ["bg-[#d49a91]", "bg-[#e5e8ee]", "bg-[#e5e8ee]"]
+      : ["bg-[#4e6778] animate-pulse", "bg-[#d6dce5]", "bg-[#eceef2]"];
 
   return (
     <span className="inline-flex items-center gap-0.5">
@@ -164,10 +163,10 @@ function DotMatrixHistogram({
                   key={rowIdx}
                   className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
                     !lit
-                      ? "bg-white/[0.07]"
+                      ? "bg-[#ece9e6]"
                       : active
-                      ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]"
-                      : "bg-[#ff5a26]/80"
+                      ? "bg-[#4e6778]"
+                      : "bg-[#94a0b8]"
                   }`}
                 />
               );
@@ -179,7 +178,7 @@ function DotMatrixHistogram({
   );
 }
 
-/** Mechanical multi-process machine rack replacing the generic orb. */
+/** Workbook-styled Multi-Process Compute Unit */
 function MachineProcessRack({
   filename,
   nRows,
@@ -201,64 +200,71 @@ function MachineProcessRack({
 }) {
   const processes = [
     { label: "INGEST & CLEAN", done: true, pct: 100 },
-    { label: "SPLIT & PREPROC", done: !isRunning || progress >= 20, pct: isRunning ? Math.min(100, progress * 3) : 100 },
-    { label: "CV BENCHMARK", done: hasResults, pct: hasResults ? 100 : isRunning ? Math.max(15, progress) : 0 },
-    { label: "OPTUNA TUNING", done: hasResults, pct: hasResults ? 100 : isRunning && progress >= 70 ? progress : 12 },
+    {
+      label: "SPLIT & PREPROC",
+      done: !isRunning || progress >= 20,
+      pct: isRunning ? Math.min(100, progress * 3) : 100,
+    },
+    {
+      label: "CV BENCHMARK",
+      done: hasResults,
+      pct: hasResults ? 100 : isRunning ? Math.max(15, progress) : 0,
+    },
+    {
+      label: "OPTUNA TUNING",
+      done: hasResults,
+      pct: hasResults ? 100 : isRunning && progress >= 70 ? progress : 12,
+    },
   ];
 
   return (
-    <div className="hw3-card rounded-[14px] p-2.5 text-left">
-      <div className="hw3-screen rounded-[9px] p-3 text-white">
-        {/* Rack Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-2">
-          <span className="text-[9.5px] font-bold uppercase tracking-widest text-slate-400">
-            Compute Unit
-          </span>
-          <span
-            className={`h-2 w-2 rounded-full ${
-              isRunning
-                ? "animate-ping bg-[#ff5a26]"
-                : hasResults
-                ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]"
-                : "bg-[#ff5a26]"
-            }`}
-          />
-        </div>
+    <div className="border border-[#d6dce5] bg-white text-left shadow-sm">
+      <div className="font-arial-bold flex items-center justify-between bg-[#94a0b8] px-3 py-1.5 text-[10.5px] uppercase tracking-wider text-white">
+        <span>COMPUTE UNIT</span>
+        <span
+          className={`h-2 w-2 rounded-full ${
+            isRunning
+              ? "animate-ping bg-[#e6c4be]"
+              : hasResults
+              ? "bg-emerald-300"
+              : "bg-white"
+          }`}
+        />
+      </div>
 
-        {/* Dataset Label */}
-        <div className="mt-2">
-          <p className="truncate text-[13.5px] font-bold leading-tight text-white">{filename}</p>
-          <p className="mt-0.5 text-[11px] italic text-slate-400">
+      <div className="p-3">
+        <div className="border-b border-[#eceef2] pb-2">
+          <p className="font-arial-rounded truncate text-[14px] text-[#4e5d70]">{filename}</p>
+          <p className="text-[10.5px] text-[#6d7787]">
             {nRows.toLocaleString()} rows × {nCols} cols
           </p>
         </div>
 
-        {/* Multi-Process Hardware Channels */}
-        <div className="mt-3 space-y-2">
+        <div className="mt-2.5 space-y-2">
           {processes.map((proc) => (
             <div key={proc.label} className="space-y-1">
               <div className="flex items-center justify-between text-[9.5px]">
-                <span className="font-semibold tracking-wider text-slate-300">{proc.label}</span>
+                <span className="font-arial-bold text-[#3a4250]">{proc.label}</span>
                 <span
-                  className={`font-bold ${
+                  className={`font-arial-bold ${
                     proc.done
-                      ? "text-emerald-400"
+                      ? "text-emerald-700"
                       : isRunning
-                      ? "text-[#ff8862]"
-                      : "text-slate-500"
+                      ? "text-[#4e6778]"
+                      : "text-[#8e97a4]"
                   }`}
                 >
                   {proc.done ? "OK" : isRunning ? "BUSY" : "IDLE"}
                 </span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-sm bg-white/10">
+              <div className="h-1.5 w-full overflow-hidden bg-[#f0ece9]">
                 <div
                   className={`h-full transition-all duration-500 ${
                     proc.done
-                      ? "bg-emerald-400"
+                      ? "bg-[#94a0b8]"
                       : isRunning
-                      ? "animate-pulse bg-[#ff5a26]"
-                      : "bg-slate-600"
+                      ? "animate-pulse bg-[#4e6778]"
+                      : "bg-[#d6dce5]"
                   }`}
                   style={{ width: `${proc.pct}%` }}
                 />
@@ -267,17 +273,11 @@ function MachineProcessRack({
           ))}
         </div>
 
-        {/* Quality Footer + Machined Vent Dots */}
-        <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2">
-          <div className="text-[11px]">
-            <span className="font-bold text-[#ff7a48]">{Math.round(qualityScore)}%</span>{" "}
-            <span className="italic text-slate-400">({grade})</span>
-          </div>
-          <div className="flex gap-1">
-            {[...Array(4)].map((_, i) => (
-              <span key={i} className="h-1.5 w-1.5 rounded-full bg-white/20" />
-            ))}
-          </div>
+        <div className="mt-3 flex items-center justify-between border-t border-[#eceef2] bg-[#e6c4be]/55 px-2 py-1 text-[10.5px]">
+          <span className="font-arial-bold text-[#2a313d]">
+            QA {Math.round(qualityScore)}%
+          </span>
+          <span className="text-[#5a4e4c]">{grade}</span>
         </div>
       </div>
     </div>
@@ -379,7 +379,6 @@ export function ConfigureTrainStage({
     return "classification";
   }, [experimentStatus?.task_type, qr.recommended_task, results?.task_type]);
 
-  // Display CV mean consistently when present so ranks align visually #1..#N
   const algoArcItems = useMemo(() => {
     if (leaderboard.length > 0) {
       const scores = leaderboard.map((m) => m.cv_scores?.mean ?? m.primary_score);
@@ -414,7 +413,6 @@ export function ConfigureTrainStage({
     }));
   }, [isRunning, leaderboard, resolvedTaskGroup, results?.optimization_metric]);
 
-  // Unified SVG Canvas (1060 x 760): Machine Unit -> 5 Process Nodes -> Uniformly Spaced Crescent Leaves
   const svgW = 1060;
   const svgH = 760;
   const machineCenter = { x: 112, y: 380 };
@@ -427,28 +425,28 @@ export function ConfigureTrainStage({
     {
       id: "clean",
       y: 126,
-      step: "Stage 01",
+      step: "STAGE 01",
       title: hasCleanedVersion ? "Data Cleaned" : "Data Prepared",
       sub: `${cleaningPlan.drop_columns.length} cols dropped`,
     },
     {
       id: "features",
       y: 253,
-      step: "Stage 02",
+      step: "STAGE 02",
       title: feMode === "auto" ? "Auto Features" : "Custom Features",
       sub: `${activeFeatureCount} active fields`,
     },
     {
       id: "arena",
       y: 380,
-      step: "Stage 03",
+      step: "STAGE 03",
       title: `${algoArcItems.length} Algorithms`,
       sub: results ? "Scored & ranked" : isRunning ? "Sweeping..." : "Ready",
     },
     {
       id: "winner",
       y: 507,
-      step: "Stage 04",
+      step: "STAGE 04",
       title: winner ? winner.model_name : "Selecting Best",
       sub: winner
         ? `${formatScoreValue(winner.cv_scores?.mean ?? winner.primary_score, results?.optimization_metric)} CV score`
@@ -457,13 +455,12 @@ export function ConfigureTrainStage({
     {
       id: "xai",
       y: 634,
-      step: "Stage 05",
+      step: "STAGE 05",
       title: "XAI & Export",
       sub: results ? "Ready to deploy" : "Pending winner",
     },
   ];
 
-  // Uniform vertical spacing (`y` never compresses top/bottom pairs) + gentle bow in `x`
   const leafCoords = useMemo(() => {
     const count = algoArcItems.length;
     return algoArcItems.map((item, idx) => {
@@ -510,45 +507,29 @@ export function ConfigureTrainStage({
   };
 
   return (
-    <div className="font-excel relative flex min-h-screen w-full flex-col overflow-hidden bg-[#2b2e34] text-slate-100 select-none xl:flex-row">
-      {/* Shared Graphite Technical Grid Backdrop */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <img
-          src={bg2}
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-cover opacity-20 blur-[2px] saturate-75"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundColor: "rgba(38, 41, 48, 0.80)",
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)",
-            backgroundSize: "26px 26px",
-          }}
-        />
-      </div>
-
-      {/* LEFT-CENTER ANIMATED HARDWARE PIPELINE FAN-OUT STAGE */}
-      <div className="relative z-10 flex flex-1 flex-col overflow-x-auto px-5 py-5 lg:px-7">
-        {/* Top Control Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <div
+      className="flex min-h-screen w-full flex-col overflow-hidden bg-[#f6f1ee] text-[#2a313d] select-none xl:flex-row"
+      style={{ fontFamily: "Arial, Helvetica, sans-serif", fontVariantNumeric: "tabular-nums" }}
+    >
+      {/* LEFT-CENTER WORKBOOK PIPELINE ARENA */}
+      <div className="flex flex-1 flex-col overflow-x-auto px-5 py-5 lg:px-7">
+        {/* Top Workbook Header Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border border-[#d6dce5] bg-white px-5 py-3">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={onBackToClean}
-              className="hw3-card inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-bold text-[#14171c] transition hover:brightness-105"
+              className="font-arial-bold inline-flex items-center gap-1.5 border border-[#cfd5e0] bg-[#faf7f5] px-3 py-1.5 text-[11.5px] text-[#2a313d] transition hover:border-[#94a0b8] hover:bg-[#e6c4be]/30"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#ff5a26]" />
-              Back to Preview &amp; Clean
+              <ArrowLeft className="h-3.5 w-3.5 text-[#4e6778]" />
+              Back to Preparation Sheet
             </button>
 
             <div className="flex items-baseline gap-2.5">
-              <h1 className="text-[19px] font-bold tracking-tight text-white">
+              <h1 className="font-arial-rounded text-[21px] leading-none text-[#4c5b6e]">
                 Algorithm Evaluation Arena
               </h1>
-              <span className="text-[12px] italic text-slate-400">
+              <span className="bg-[#e6c4be] px-2 py-0.5 text-[10.5px] font-bold uppercase text-[#2a313d]">
                 {resolvedTaskGroup.replace(/_/g, " ")}
               </span>
             </div>
@@ -556,8 +537,8 @@ export function ConfigureTrainStage({
 
           <div className="flex items-center gap-3">
             {isRunning && (
-              <span className="inline-flex items-center gap-2 rounded-lg border border-[#ff5a26]/50 bg-[#ff5a26]/15 px-3.5 py-1.5 text-[12px] font-semibold text-[#ffad92]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ff5a26]" />
+              <span className="font-arial-bold inline-flex items-center gap-2 border border-[#d5b3ad] bg-[#faf2f0] px-3 py-1.5 text-[11.5px] text-[#4e6778]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#4e6778]" />
                 {experimentStatus?.current_stage || "Running exhaustive sweep..."} (
                 {experimentStatus?.progress ?? 5}%)
               </span>
@@ -566,7 +547,7 @@ export function ConfigureTrainStage({
               type="button"
               disabled={isRunning}
               onClick={() => void triggerEvaluation()}
-              className="hw3-orange-cta inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-[12px] font-bold text-white transition disabled:opacity-50"
+              className="font-arial-bold inline-flex items-center gap-1.5 bg-[#4e6778] px-4 py-1.5 text-[12px] text-white transition hover:bg-[#3c5261] disabled:opacity-50"
             >
               <Play className="h-3 w-3" />
               Re-Test All
@@ -574,24 +555,14 @@ export function ConfigureTrainStage({
           </div>
         </div>
 
-        {/* Spacious Geometry Canvas (1060 x 760) */}
-        <div className="relative mx-auto my-auto h-[740px] w-full min-w-[900px] max-w-[1060px]">
+        {/* Animated Workbook Graph Card */}
+        <div className="relative mx-auto my-4 h-[740px] w-full min-w-[900px] max-w-[1060px] border border-[#d6dce5] bg-white">
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}
             preserveAspectRatio="none"
             className="pointer-events-none absolute inset-0 h-full w-full"
           >
-            <defs>
-              <filter id="orangeTraceGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
-            {/* Machine Unit -> 5 Pipeline Nodes */}
+            {/* Compute Unit -> 5 Pipeline Nodes */}
             {midNodes.map((node) => {
               const isHighlighted = activeNode === node.id || node.id === "arena";
               const d = `M ${machineCenter.x + 102} ${machineCenter.y} C 232 ${machineCenter.y}, 238 ${node.y}, 270 ${node.y}`;
@@ -600,15 +571,15 @@ export function ConfigureTrainStage({
                   <path
                     d={d}
                     fill="none"
-                    stroke={isHighlighted ? "rgba(255, 90, 38, 0.58)" : "rgba(255, 255, 255, 0.14)"}
-                    strokeWidth={isHighlighted ? "1.8" : "1.15"}
+                    stroke={isHighlighted ? "#94a0b8" : "#dce0e8"}
+                    strokeWidth={isHighlighted ? "2.0" : "1.2"}
                   />
                   {isHighlighted && (
                     <path
                       d={d}
                       fill="none"
-                      stroke="#ff7a48"
-                      strokeWidth="2"
+                      stroke="#4e6778"
+                      strokeWidth="2.2"
                       strokeLinecap="round"
                       className="hub-filament"
                     />
@@ -629,20 +600,19 @@ export function ConfigureTrainStage({
                     fill="none"
                     stroke={
                       leaf.isWinner
-                        ? "rgba(52, 211, 153, 0.85)"
+                        ? "#10b981"
                         : isSelected
-                        ? "rgba(255, 90, 38, 0.85)"
-                        : "rgba(255, 255, 255, 0.18)"
+                        ? "#4e6778"
+                        : "#cfd6e2"
                     }
-                    strokeWidth={leaf.isWinner || isSelected ? "2.1" : "1.2"}
-                    filter={leaf.isWinner || isSelected ? "url(#orangeTraceGlow)" : undefined}
+                    strokeWidth={leaf.isWinner || isSelected ? "2.2" : "1.2"}
                   />
                   {(isRunning || leaf.isWinner || isSelected) && (
                     <path
                       d={d}
                       fill="none"
-                      stroke={leaf.isWinner ? "#6ee7b7" : "#ff7a48"}
-                      strokeWidth={leaf.isWinner ? "2.3" : "1.6"}
+                      stroke={leaf.isWinner ? "#059669" : "#4e6778"}
+                      strokeWidth={leaf.isWinner ? "2.4" : "1.6"}
                       strokeLinecap="round"
                       className={leaf.isWinner ? "hub-filament-winner" : "hub-filament"}
                     />
@@ -651,20 +621,20 @@ export function ConfigureTrainStage({
                     cx={leaf.x - 8}
                     cy={leaf.y}
                     r={leaf.isWinner ? 3.5 : 2.3}
-                    fill={leaf.isWinner ? "#34d399" : "#ff5a26"}
+                    fill={leaf.isWinner ? "#059669" : "#94a0b8"}
                   />
                 </g>
               );
             })}
           </svg>
 
-          {/* LEFT HERO: MULTI-PROCESS HARDWARE MACHINE RACK */}
+          {/* LEFT HERO: MULTI-PROCESS COMPUTE UNIT */}
           <div
             className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{
               left: `${(machineCenter.x / svgW) * 100}%`,
               top: `${(machineCenter.y / svgH) * 100}%`,
-              width: "210px",
+              width: "208px",
             }}
           >
             <MachineProcessRack
@@ -679,18 +649,19 @@ export function ConfigureTrainStage({
             />
           </div>
 
-          {/* MIDDLE COLUMN: 5 PIPELINE STAGE NODES */}
+          {/* MIDDLE COLUMN: 5 WORKBOOK STAGE CARDS */}
           {midNodes.map((node) => {
-            const isHighlighted = node.id === activeNode || (activeNode === "arena" && node.id === "arena");
+            const isHighlighted =
+              node.id === activeNode || (activeNode === "arena" && node.id === "arena");
             return (
               <button
                 key={node.id}
                 type="button"
                 onClick={() => handlePipelineNodeClick(node.id)}
-                className={`absolute -translate-y-1/2 rounded-xl px-4 py-2.5 text-left transition-all ${
+                className={`absolute -translate-y-1/2 overflow-hidden border text-left transition-all ${
                   isHighlighted
-                    ? "hw3-screen border-[#ff5a26]/80 ring-1 ring-[#ff5a26]/40 shadow-[0_0_24px_rgba(255,90,38,0.25)]"
-                    : "hw3-card text-[#14171c] hover:brightness-105"
+                    ? "border-[#4e6778] bg-white ring-2 ring-[#94a0b8]/35"
+                    : "border-[#d6dce5] bg-white hover:border-[#94a0b8]"
                 }`}
                 style={{
                   left: "25.5%",
@@ -698,32 +669,26 @@ export function ConfigureTrainStage({
                   width: "16.4%",
                 }}
               >
-                <p
-                  className={`text-[10px] italic leading-none ${
-                    isHighlighted ? "text-[#ff8862]" : "text-[#5a616d]"
+                <div
+                  className={`font-arial-bold px-3 py-1 text-[9.5px] uppercase tracking-wider ${
+                    isHighlighted
+                      ? "bg-[#4e6778] text-white"
+                      : "bg-[#e6c4be] text-[#2a313d]"
                   }`}
                 >
                   {node.step}
-                </p>
-                <p
-                  className={`mt-1 truncate text-[13.5px] font-bold leading-tight ${
-                    isHighlighted ? "text-white" : "text-[#14171c]"
-                  }`}
-                >
-                  {node.title}
-                </p>
-                <p
-                  className={`mt-0.5 truncate text-[11px] italic ${
-                    isHighlighted ? "text-slate-300" : "text-[#4f5662]"
-                  }`}
-                >
-                  {node.sub}
-                </p>
+                </div>
+                <div className="px-3 py-2">
+                  <p className="font-arial-bold truncate text-[12.5px] text-[#2a313d]">
+                    {node.title}
+                  </p>
+                  <p className="mt-0.5 truncate text-[10.5px] text-[#6d7787]">{node.sub}</p>
+                </div>
               </button>
             );
           })}
 
-          {/* UNIFORMLY SPACED CRESCENT FAN-OUT: FULL ALGORITHM NAMES & CV SCORES */}
+          {/* UNIFORMLY SPACED CRESCENT FAN-OUT: ALL TESTED ALGORITHMS */}
           {leafCoords.map((leaf, idx) => {
             const selected =
               inspectedModel?.id === leaf.id ||
@@ -739,12 +704,12 @@ export function ConfigureTrainStage({
                     setInspectorView("model");
                   }
                 }}
-                className={`hub-leaf-enter absolute flex items-center justify-between gap-3 rounded-lg border px-3 py-1.5 text-left transition ${
+                className={`hub-leaf-enter absolute flex items-center justify-between gap-3 border px-3 py-1.5 text-left transition ${
                   leaf.isWinner
-                    ? "border-emerald-400/75 bg-emerald-950/75 shadow-[0_0_18px_rgba(52,211,153,0.22)]"
+                    ? "border-emerald-500 bg-emerald-50 shadow-sm"
                     : selected
-                    ? "border-[#ff5a26]/85 bg-[#1b1f25] shadow-[0_0_16px_rgba(255,90,38,0.22)]"
-                    : "border-white/12 bg-[#16191e]/90 hover:border-white/35"
+                    ? "border-[#4e6778] bg-[#f4f6f9]"
+                    : "border-[#d6dce5] bg-white hover:border-[#94a0b8]"
                 }`}
                 style={{
                   left: `${(leaf.x / svgW) * 100}%`,
@@ -755,21 +720,27 @@ export function ConfigureTrainStage({
               >
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span
-                    className={`truncate text-[12px] font-bold ${
+                    className={`font-arial-bold truncate text-[12px] ${
                       leaf.isWinner
-                        ? "text-emerald-300"
+                        ? "text-emerald-900"
                         : selected
-                        ? "text-[#ff9c7a]"
-                        : "text-white"
+                        ? "text-[#2a313d]"
+                        : "text-[#333c4a]"
                     }`}
                   >
                     {leaf.name}
                   </span>
-                  {leaf.isWinner && <Trophy className="h-3 w-3 shrink-0 text-emerald-300" />}
+                  {leaf.isWinner && <Trophy className="h-3 w-3 shrink-0 text-emerald-700" />}
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="text-[11px] font-bold text-slate-200">
+                  <span
+                    className={`font-arial-bold px-1.5 py-0.5 text-[11px] ${
+                      leaf.isWinner
+                        ? "bg-emerald-100 text-emerald-900"
+                        : "bg-[#f3f0ee] text-[#3a4250]"
+                    }`}
+                  >
                     {leaf.formattedScore}
                   </span>
                   <MiniScoreBars tier={leaf.tier} />
@@ -780,345 +751,311 @@ export function ConfigureTrainStage({
         </div>
       </div>
 
-      {/* RIGHT HARDWARE DETAIL INSPECTOR */}
-      <aside className="relative z-20 m-4 shrink-0 xl:w-[415px]">
-        <div className="hw3-card flex h-full flex-col rounded-[18px] p-3">
-          <div className="inspector-blue-bg relative flex flex-1 flex-col justify-between overflow-hidden rounded-[12px] p-5 text-white">
-            {/* Animated Deep Cobalt Blue Plumes Rising from Bottom */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div
-                className="inspector-blue-plume-1 absolute -bottom-24 -left-16 h-80 w-96 rounded-full blur-3xl"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(37, 99, 255, 0.92) 0%, rgba(29, 78, 216, 0.55) 45%, transparent 72%)",
-                }}
-              />
-              <div
-                className="inspector-blue-plume-2 absolute -bottom-28 -right-12 h-72 w-80 rounded-full blur-3xl"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(59, 130, 246, 0.85) 0%, rgba(30, 64, 175, 0.48) 48%, transparent 75%)",
-                }}
-              />
-            </div>
+      {/* RIGHT WORKBOOK DETAIL INSPECTOR */}
+      <aside className="m-4 flex shrink-0 flex-col border border-[#d6dce5] bg-white xl:my-5 xl:ml-0 xl:mr-5 xl:w-[410px]">
+        <div className="font-arial-bold flex items-center justify-between bg-[#94a0b8] px-4 py-2 text-white">
+          <span className="text-[11.5px] uppercase tracking-wider">
+            {inspectorView === "setup"
+              ? "TUNING & FEATURE SETUP"
+              : inspectedModel?.is_winner
+              ? "WINNING ALGORITHM SUMMARY"
+              : "ALGORITHM INSPECTOR"}
+          </span>
 
-            <div className="relative z-10">
-              {/* Header Context & View Toggle */}
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <div>
-                  <p className="text-[10.5px] italic text-slate-400">Inspector</p>
-                  <p className="text-[12px] font-bold text-[#ff7a48]">
-                    {inspectorView === "setup"
-                      ? "Feature Engineering & Sweep"
-                      : inspectedModel?.is_winner
-                      ? "Selected Winning Algorithm"
+          <div className="flex gap-1 bg-white/20 p-0.5 text-[10.5px]">
+            <button
+              type="button"
+              onClick={() => setInspectorView("model")}
+              className={`px-2 py-0.5 transition ${
+                inspectorView === "model" ? "bg-white text-[#2a313d]" : "text-white"
+              }`}
+            >
+              Model
+            </button>
+            <button
+              type="button"
+              onClick={() => setInspectorView("setup")}
+              className={`px-2 py-0.5 transition ${
+                inspectorView === "setup" ? "bg-white text-[#2a313d]" : "text-white"
+              }`}
+            >
+              Tuning &amp; FE
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col justify-between p-5">
+          {inspectorView === "model" ? (
+            <div className="space-y-4">
+              <div>
+                <h2 className="font-arial-rounded text-[24px] leading-tight text-[#4c5b6e]">
+                  {inspectedModel
+                    ? inspectedModel.model_name
+                    : isRunning
+                    ? "Evaluating Models..."
+                    : filename}
+                </h2>
+
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`font-arial-bold inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] ${
+                      inspectedModel?.is_winner
+                        ? "bg-emerald-100 text-emerald-800"
+                        : isRunning
+                        ? "bg-[#e6c4be] text-[#2a313d]"
+                        : "bg-[#f1eff2] text-[#4e5d70]"
+                    }`}
+                  >
+                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                    {inspectedModel?.is_winner
+                      ? "Rank #1 Winner"
                       : inspectedModel
-                      ? "Candidate Algorithm"
-                      : "Running Evaluation"}
-                  </p>
+                      ? inspectedModel.family
+                      : isRunning
+                      ? `${experimentStatus?.progress ?? 0}% Running`
+                      : "Ready"}
+                  </span>
+
+                  <span className="text-[11px] text-[#6d7787]">
+                    Metric: {results?.optimization_metric || "Auto"}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setInspectorView("model")}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
-                      inspectorView === "model"
-                        ? "bg-[#ff5a26] text-white"
-                        : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    Model
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInspectorView("setup")}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
-                      inspectorView === "setup"
-                        ? "bg-[#ff5a26] text-white"
-                        : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    Tuning &amp; FE
-                  </button>
-                </div>
+                <p className="mt-2.5 text-[12px] leading-relaxed text-[#4e5766]">
+                  {inspectedModel
+                    ? `Ranked #${
+                        leaderboard.findIndex((m) => m.id === inspectedModel.id) + 1
+                      } of ${leaderboard.length} evaluated algorithms across ${cvFolds}-fold cross-validation.`
+                    : experimentStatus?.current_stage ||
+                      "Running leakage-safe CV training across all compatible algorithms."}
+                </p>
               </div>
 
-              {inspectorView === "model" ? (
-                <div className="mt-5 space-y-5">
+              {/* Recessed Workbook Score Box */}
+              <div className="border border-[#e2e6ed] bg-[#faf8f6] p-4">
+                <div className="flex items-center justify-between border-b border-[#eceef2] pb-2">
+                  <span className="font-arial-bold text-[11px] uppercase text-[#5a6372]">
+                    {inspectedModel ? "CROSS-VALIDATED SCORE" : "SWEEP PROGRESS"}
+                  </span>
+                  <span className="font-arial-bold bg-[#e6c4be] px-2 py-0.5 text-[10px] text-[#2a313d]">
+                    {inspectedModel?.tuned ? "Optuna Tuned" : "CV Mean"}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-end justify-between gap-3">
                   <div>
-                    <h2 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-white">
+                    <span className="font-arial-rounded text-[34px] leading-none text-[#4e5d70]">
                       {inspectedModel
-                        ? inspectedModel.model_name
+                        ? formatScoreValue(
+                            inspectedModel.cv_scores?.mean ?? inspectedModel.primary_score,
+                            results?.optimization_metric
+                          )
+                        : `${experimentStatus?.progress ?? 0}%`}
+                    </span>
+                    <p className="mt-1.5 text-[11px] text-[#6d7787]">
+                      {inspectedModel?.cv_scores
+                        ? `± ${inspectedModel.cv_scores.std.toFixed(3)} std (${inspectedModel.cv_scores.folds.length} folds)`
                         : isRunning
-                        ? "Evaluating Models..."
-                        : filename}
-                    </h2>
-
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-bold ${
-                          inspectedModel?.is_winner
-                            ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
-                            : isRunning
-                            ? "border-[#ff5a26]/50 bg-[#ff5a26]/15 text-[#ff9c7a]"
-                            : "border-white/15 bg-white/5 text-slate-300"
-                        }`}
-                      >
-                        <Check className="h-3 w-3" strokeWidth={2.5} />
-                        {inspectedModel?.is_winner
-                          ? "Rank #1 Winner"
-                          : inspectedModel
-                          ? inspectedModel.family
-                          : isRunning
-                          ? `${experimentStatus?.progress ?? 0}% Running`
-                          : "Ready"}
-                      </span>
-
-                      <span className="text-[11.5px] italic text-slate-400">
-                        Metric: {results?.optimization_metric || "Auto"}
-                      </span>
-                    </div>
-
-                    <p className="mt-3 text-[12.5px] italic leading-relaxed text-slate-300">
-                      {inspectedModel
-                        ? `Ranked #${
-                            leaderboard.findIndex((m) => m.id === inspectedModel.id) + 1
-                          } of ${leaderboard.length} evaluated algorithms across ${cvFolds}-fold cross-validation.`
-                        : experimentStatus?.current_stage ||
-                          "Running leakage-safe CV training across all compatible algorithms."}
+                        ? "Evaluating live..."
+                        : "Awaiting run"}
                     </p>
                   </div>
 
-                  {/* Recessed Score Spotlight */}
-                  <div className="rounded-xl border border-white/15 bg-[#050918]/65 p-4 backdrop-blur-md">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11.5px] italic text-slate-400">
-                        {inspectedModel ? "Cross-Validated Score" : "Sweep Progress"}
-                      </span>
-                      <span className="rounded bg-[#ff5a26]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#ff8862]">
-                        {inspectedModel?.tuned ? "Optuna Tuned" : "CV Mean"}
-                      </span>
-                    </div>
-
-                    <div className="mt-3 flex items-end justify-between gap-3">
-                      <div>
-                        <span className="text-[36px] font-bold leading-none tracking-tight text-white">
-                          {inspectedModel
-                            ? formatScoreValue(
-                                inspectedModel.cv_scores?.mean ?? inspectedModel.primary_score,
-                                results?.optimization_metric
-                              )
-                            : `${experimentStatus?.progress ?? 0}%`}
-                        </span>
-                        <p className="mt-1.5 text-[11px] italic text-slate-400">
-                          {inspectedModel?.cv_scores
-                            ? `± ${inspectedModel.cv_scores.std.toFixed(3)} std (${inspectedModel.cv_scores.folds.length} folds)`
-                            : isRunning
-                            ? "Evaluating live..."
-                            : "Awaiting run"}
-                        </p>
-                      </div>
-
-                      <DotMatrixHistogram scores={histogramBars} selectedIdx={selectedHistIdx} />
-                    </div>
-                  </div>
-
-                  {/* 2x2 Crisp Stat Cards */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-lg border border-white/15 bg-[#050918]/55 p-3.5 backdrop-blur-md">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[20px] font-bold text-white">
-                          {leaderboard.length || algoArcItems.length}
-                        </span>
-                        <Cpu className="h-4 w-4 text-[#ff7a48]" />
-                      </div>
-                      <p className="mt-1 text-[11px] italic text-slate-300">Algorithms Tested</p>
-                    </div>
-
-                    <div className="rounded-lg border border-white/15 bg-[#050918]/55 p-3.5 backdrop-blur-md">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[20px] font-bold text-white">
-                          {inspectedModel ? `${inspectedModel.train_time_sec}s` : "—"}
-                        </span>
-                        <Clock className="h-4 w-4 text-[#ff7a48]" />
-                      </div>
-                      <p className="mt-1 text-[11px] italic text-slate-300">Train Duration</p>
-                    </div>
-
-                    <div className="rounded-lg border border-white/15 bg-[#050918]/55 p-3.5 backdrop-blur-md">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[20px] font-bold text-white">
-                          {Math.round(qualityScore)}%
-                        </span>
-                        <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                      </div>
-                      <p className="mt-1 text-[11px] italic text-slate-300">
-                        Quality ({qr.grade})
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg border border-white/15 bg-[#050918]/55 p-3.5 backdrop-blur-md">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[20px] font-bold text-white">
-                          {results?.summary?.feature_columns?.length ?? activeFeatureCount}
-                        </span>
-                        <Layers className="h-4 w-4 text-emerald-400" />
-                      </div>
-                      <p className="mt-1 text-[11px] italic text-slate-300">Features Used</p>
-                    </div>
-                  </div>
+                  <DotMatrixHistogram scores={histogramBars} selectedIdx={selectedHistIdx} />
                 </div>
-              ) : (
-                <div className="mt-5 space-y-4 text-[12.5px]">
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setFeMode("auto")}
-                      className={`rounded-lg border p-3 text-left transition ${
-                        feMode === "auto"
-                          ? "border-[#ff5a26] bg-[#ff5a26]/15"
-                          : "border-white/10 bg-white/[0.03]"
-                      }`}
-                    >
-                      <p className="font-bold text-white">1. Auto FE</p>
-                      <p className="mt-0.5 text-[11px] italic text-slate-400">In-fold optimal</p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFeMode("hitl")}
-                      className={`rounded-lg border p-3 text-left transition ${
-                        feMode === "hitl"
-                          ? "border-[#ff5a26] bg-[#ff5a26]/15"
-                          : "border-white/10 bg-white/[0.03]"
-                      }`}
-                    >
-                      <p className="font-bold text-white">2. HITL FE</p>
-                      <p className="mt-0.5 text-[11px] italic text-slate-400">Custom transforms</p>
-                    </button>
+              </div>
+
+              {/* 2x2 Spreadsheet KPI Table */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="border border-[#dce0e8] bg-white p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-arial-rounded text-[20px] text-[#4e5d70]">
+                      {leaderboard.length || algoArcItems.length}
+                    </span>
+                    <Cpu className="h-4 w-4 text-[#94a0b8]" />
                   </div>
+                  <p className="mt-1 text-[11px] text-[#6d7787]">Algorithms Tested</p>
+                </div>
 
-                  <div>
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Selection Engine Mode
-                    </label>
-                    <select
-                      value={selectionMode}
-                      onChange={(e) => setSelectionMode(e.target.value as SelectionMode)}
-                      className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-3 py-2 font-semibold text-white"
-                    >
-                      <option value="exhaustive">Exhaustive (Test All Algorithms)</option>
-                      <option value="hybrid">Hybrid (Meta-Filter + Compare)</option>
-                      <option value="intelligent">Intelligent (Fast Top Picks)</option>
-                    </select>
+                <div className="border border-[#dce0e8] bg-white p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-arial-rounded text-[20px] text-[#4e5d70]">
+                      {inspectedModel ? `${inspectedModel.train_time_sec}s` : "—"}
+                    </span>
+                    <Clock className="h-4 w-4 text-[#94a0b8]" />
                   </div>
+                  <p className="mt-1 text-[11px] text-[#6d7787]">Train Duration</p>
+                </div>
 
-                  {feMode === "hitl" && (
-                    <div className="space-y-2.5 rounded-lg border border-white/10 bg-black/30 p-3">
-                      <label className="flex items-center gap-2 text-slate-200">
-                        <input
-                          type="checkbox"
-                          checked={usePoly}
-                          onChange={(e) => setUsePoly(e.target.checked)}
-                          className="accent-[#ff5a26]"
-                        />
-                        Polynomial degree-2 features
-                      </label>
-                      <label className="flex items-center gap-2 text-slate-200">
-                        <input
-                          type="checkbox"
-                          checked={handleImbalance}
-                          onChange={(e) => setHandleImbalance(e.target.checked)}
-                          className="accent-[#ff5a26]"
-                        />
-                        SMOTE / class weights inside CV
-                      </label>
-                      <label className="flex items-center gap-2 text-slate-200">
-                        <input
-                          type="checkbox"
-                          checked={clipOutliers}
-                          onChange={(e) => setClipOutliers(e.target.checked)}
-                          className="accent-[#ff5a26]"
-                        />
-                        IQR outlier clipping inside CV
-                      </label>
-                      <select
-                        value={scalerType}
-                        onChange={(e) => setScalerType(e.target.value as ScalerType)}
-                        className="w-full rounded-lg border border-white/15 bg-[#121417] px-2.5 py-1.5 font-semibold text-white"
-                      >
-                        <option value="auto">Scaler: Auto</option>
-                        <option value="standard">Scaler: Standard</option>
-                        <option value="robust">Scaler: Robust</option>
-                        <option value="minmax">Scaler: MinMax</option>
-                      </select>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        CV Folds
-                      </label>
-                      <select
-                        value={cvFolds}
-                        onChange={(e) => setCvFolds(Number(e.target.value))}
-                        className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2.5 py-1.5 font-semibold text-white"
-                      >
-                        <option value={3}>3 Folds</option>
-                        <option value={5}>5 Folds</option>
-                      </select>
-                    </div>
-                    <div className="flex items-end">
-                      <label className="flex items-center gap-2 pb-1.5 text-slate-200">
-                        <input
-                          type="checkbox"
-                          checked={enableTuning}
-                          onChange={(e) => setEnableTuning(e.target.checked)}
-                          className="accent-[#ff5a26]"
-                        />
-                        Optuna Tuning
-                      </label>
-                    </div>
+                <div className="border border-[#dce0e8] bg-white p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-arial-rounded text-[20px] text-[#4e5d70]">
+                      {Math.round(qualityScore)}%
+                    </span>
+                    <ShieldCheck className="h-4 w-4 text-emerald-700" />
                   </div>
+                  <p className="mt-1 text-[11px] text-[#6d7787]">Quality ({qr.grade})</p>
+                </div>
 
-                  <button
-                    type="button"
-                    disabled={isRunning}
-                    onClick={() => {
-                      setInspectorView("model");
-                      void triggerEvaluation(selectionMode);
-                    }}
-                    className="hw3-orange-cta flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-bold text-white disabled:opacity-50"
+                <div className="border border-[#dce0e8] bg-white p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-arial-rounded text-[20px] text-[#4e5d70]">
+                      {results?.summary?.feature_columns?.length ?? activeFeatureCount}
+                    </span>
+                    <Layers className="h-4 w-4 text-[#94a0b8]" />
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#6d7787]">Features Used</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4 text-[12px]">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFeMode("auto")}
+                  className={`border p-3 text-left transition ${
+                    feMode === "auto"
+                      ? "border-[#4e6778] bg-[#e6c4be]/35"
+                      : "border-[#d6dce5] bg-white"
+                  }`}
+                >
+                  <p className="font-arial-bold text-[#2a313d]">1. Auto FE</p>
+                  <p className="mt-0.5 text-[10.5px] text-[#6d7787]">In-fold optimal</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFeMode("hitl")}
+                  className={`border p-3 text-left transition ${
+                    feMode === "hitl"
+                      ? "border-[#4e6778] bg-[#e6c4be]/35"
+                      : "border-[#d6dce5] bg-white"
+                  }`}
+                >
+                  <p className="font-arial-bold text-[#2a313d]">2. HITL FE</p>
+                  <p className="mt-0.5 text-[10.5px] text-[#6d7787]">Custom transforms</p>
+                </button>
+              </div>
+
+              <div>
+                <label className="font-arial-bold text-[10.5px] uppercase tracking-wider text-[#5a6372]">
+                  Selection Engine Mode
+                </label>
+                <select
+                  value={selectionMode}
+                  onChange={(e) => setSelectionMode(e.target.value as SelectionMode)}
+                  className="font-arial-bold mt-1 w-full border border-[#cfd5e0] bg-white px-3 py-2 text-[#2a313d]"
+                >
+                  <option value="exhaustive">Exhaustive (Test All Algorithms)</option>
+                  <option value="hybrid">Hybrid (Meta-Filter + Compare)</option>
+                  <option value="intelligent">Intelligent (Fast Top Picks)</option>
+                </select>
+              </div>
+
+              {feMode === "hitl" && (
+                <div className="space-y-2 border border-[#d6dce5] bg-[#faf8f6] p-3">
+                  <label className="font-arial-bold flex items-center gap-2 text-[#2a313d]">
+                    <input
+                      type="checkbox"
+                      checked={usePoly}
+                      onChange={(e) => setUsePoly(e.target.checked)}
+                      className="accent-[#4e6778]"
+                    />
+                    Polynomial degree-2 features
+                  </label>
+                  <label className="font-arial-bold flex items-center gap-2 text-[#2a313d]">
+                    <input
+                      type="checkbox"
+                      checked={handleImbalance}
+                      onChange={(e) => setHandleImbalance(e.target.checked)}
+                      className="accent-[#4e6778]"
+                    />
+                    SMOTE / class weights inside CV
+                  </label>
+                  <label className="font-arial-bold flex items-center gap-2 text-[#2a313d]">
+                    <input
+                      type="checkbox"
+                      checked={clipOutliers}
+                      onChange={(e) => setClipOutliers(e.target.checked)}
+                      className="accent-[#4e6778]"
+                    />
+                    IQR outlier clipping inside CV
+                  </label>
+                  <select
+                    value={scalerType}
+                    onChange={(e) => setScalerType(e.target.value as ScalerType)}
+                    className="font-arial-bold w-full border border-[#cfd5e0] bg-white px-2.5 py-1.5 text-[#2a313d]"
                   >
-                    <Sliders className="h-4 w-4" />
-                    Re-Run Benchmark Sweep
-                  </button>
+                    <option value="auto">Scaler: Auto</option>
+                    <option value="standard">Scaler: Standard</option>
+                    <option value="robust">Scaler: Robust</option>
+                    <option value="minmax">Scaler: MinMax</option>
+                  </select>
                 </div>
               )}
-            </div>
 
-            {/* Bottom Navigation to Further Tasks */}
-            <div className="relative z-10 mt-5 grid grid-cols-2 gap-2.5 border-t border-white/15 pt-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-arial-bold text-[10.5px] uppercase tracking-wider text-[#5a6372]">
+                    CV Folds
+                  </label>
+                  <select
+                    value={cvFolds}
+                    onChange={(e) => setCvFolds(Number(e.target.value))}
+                    className="font-arial-bold mt-1 w-full border border-[#cfd5e0] bg-white px-2.5 py-1.5 text-[#2a313d]"
+                  >
+                    <option value={3}>3 Folds</option>
+                    <option value={5}>5 Folds</option>
+                  </select>
+                </div>
+                <div className="flex items-end">
+                  <label className="font-arial-bold flex items-center gap-2 pb-1.5 text-[#2a313d]">
+                    <input
+                      type="checkbox"
+                      checked={enableTuning}
+                      onChange={(e) => setEnableTuning(e.target.checked)}
+                      className="accent-[#4e6778]"
+                    />
+                    Optuna Tuning
+                  </label>
+                </div>
+              </div>
+
               <button
                 type="button"
-                disabled={!results}
-                onClick={() => onOpenResults("leaderboard")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/20 bg-[#060918]/65 px-3 py-2.5 text-[12px] font-bold text-white backdrop-blur-md transition hover:border-[#ff5a26]/70 hover:bg-[#060918]/85 disabled:opacity-40"
+                disabled={isRunning}
+                onClick={() => {
+                  setInspectorView("model");
+                  void triggerEvaluation(selectionMode);
+                }}
+                className="font-arial-bold flex w-full items-center justify-center gap-2 bg-[#4e6778] px-4 py-2.5 text-white transition hover:bg-[#3c5261] disabled:opacity-50"
               >
-                <Database className="h-3.5 w-3.5 text-[#ff7a48]" />
-                Leaderboard
-              </button>
-              <button
-                type="button"
-                disabled={!results}
-                onClick={() => onOpenResults("xai")}
-                className="hw3-orange-cta inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-[12px] font-bold text-white transition disabled:opacity-40"
-              >
-                XAI &amp; Deploy
-                <ArrowRight className="h-3.5 w-3.5" />
+                <Sliders className="h-4 w-4" />
+                Re-Run Benchmark Sweep
               </button>
             </div>
+          )}
+
+          {/* Bottom Workbook Action Row */}
+          <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#e5e8ee] pt-4">
+            <button
+              type="button"
+              disabled={!results}
+              onClick={() => onOpenResults("leaderboard")}
+              className="font-arial-bold inline-flex items-center justify-center gap-1.5 border border-[#cfd5e0] bg-[#faf7f5] px-3 py-2.5 text-[12px] text-[#2a313d] transition hover:border-[#94a0b8] disabled:opacity-40"
+            >
+              <Database className="h-3.5 w-3.5 text-[#4e6778]" />
+              Leaderboard
+            </button>
+            <button
+              type="button"
+              disabled={!results}
+              onClick={() => onOpenResults("xai")}
+              className="font-arial-bold inline-flex items-center justify-center gap-1.5 bg-[#4e6778] px-3 py-2.5 text-[12px] text-white transition hover:bg-[#3c5261] disabled:opacity-40"
+            >
+              XAI &amp; Deploy
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </aside>
